@@ -461,8 +461,10 @@ def train_and_tune_global_nn(
         best_epoch_loss = float("inf")
         best_state = None
         no_improve = 0
+        last_epoch = 0
 
         for epoch in range(1, max_epochs + 1):
+            last_epoch = epoch
             model.train()
             for x_b, id_b, sc_b, y_b in loader:
                 x_b, id_b, sc_b, y_b = x_b.to(device), id_b.to(device), sc_b.to(device), y_b.to(device)
@@ -498,7 +500,7 @@ def train_and_tune_global_nn(
             "hidden_size": params["hidden_size"],
             "lr": params["lr"],
             "Val Mean Pinball": round(best_epoch_loss, 4),
-            "Epochs": epoch,
+            "Epochs": last_epoch,
         })
 
         if best_epoch_loss < best_val_pinball:
