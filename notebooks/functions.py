@@ -46,7 +46,7 @@ def build_daily_panel(df_clean: pd.DataFrame) -> pd.DataFrame:
 def temporal_split_panel(
     panel: pd.DataFrame, val_days: int = 28, test_days: int = 35
 ) -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame]:
-    """Разделение панели по времени на обучающую, проверочную и тестовую выборки."""
+    """Разделение панели по времени на обучающую, валидационную и тестовую выборки."""
     panel = panel.sort_index()
     train_end = len(panel) - val_days - test_days
     val_end = len(panel) - test_days
@@ -260,7 +260,7 @@ def train_and_tune_deepar(
     val_origins: list[int],
     params: dict,
 ) -> tuple[object, int, pd.DataFrame, pd.DataFrame]:
-    """Выбор длины контекста по проверочной выборке и обучение на обучающей и проверочной выборках."""
+    """Выбор длины контекста по валидационной выборке и обучение на обучающей и валидационной выборках."""
     train_dataset = build_gluonts_dataset(panel, train_end)
     results = []
     best_score = np.inf
