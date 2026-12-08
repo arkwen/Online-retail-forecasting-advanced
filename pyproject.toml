@@ -1,13 +1,17 @@
 [project]
 name = "online-retail-forecasting-advanced"
 version = "0.1.0"
-description = "Probabilistic demand forecasting on the Online Retail dataset"
+description = "Global probabilistic demand forecasting with DeepAR on Online Retail"
 readme = "README.md"
-requires-python = ">=3.12"
-dependencies = []
-
-[project.scripts]
-online-retail-forecasting-advanced = "online_retail_forecasting_advanced:main"
+requires-python = ">=3.12,<3.15"
+dependencies = [
+    "gluonts[torch]==0.17.0",
+    "jupyter>=1.0",
+    "matplotlib>=3.8",
+    "numpy>=1.26,<3",
+    "openpyxl>=3.1",
+    "pandas>=2.2",
+]
 
 [build-system]
 requires = ["uv_build>=0.12.15,<0.13.0"]

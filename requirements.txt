@@ -1,0 +1,6 @@
+gluonts[torch]==0.17.0
+jupyter>=1.0
+matplotlib>=3.8
+numpy>=1.26,<3
+openpyxl>=3.1
+pandas>=2.2

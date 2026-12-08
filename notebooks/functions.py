@@ -46,7 +46,7 @@ def build_daily_panel(df_clean: pd.DataFrame) -> pd.DataFrame:
 def temporal_split_panel(
     panel: pd.DataFrame, val_days: int = 28, test_days: int = 35
 ) -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame]:
-    """Разделение панели по времени на train, validation и test."""
+    """Разделение панели по времени на обучающую, проверочную и тестовую выборки."""
     panel = panel.sort_index()
     train_end = len(panel) - val_days - test_days
     val_end = len(panel) - test_days
@@ -62,7 +62,7 @@ def temporal_split_panel(
 def filter_and_group_items(
     train_df: pd.DataFrame, min_nonzero_days: int = 15, min_total_qty: int = 30
 ) -> tuple[list[str], pd.DataFrame]:
-    """Отбор товаров и группы регулярности по train."""
+    """Отбор товаров и определение групп регулярности по обучающей выборке."""
     stats = pd.DataFrame(index=train_df.columns)
     stats["Nonzero_days"] = (train_df > 0).sum()
     stats["Total_qty"] = train_df.sum()
@@ -86,12 +86,14 @@ def filter_and_group_items(
 
 def summarize_groups(item_stats: pd.DataFrame) -> pd.DataFrame:
     """Краткая сводка характеристик товаров по группам."""
-    return item_stats.groupby("Group", observed=True).agg(
+    result = item_stats.groupby("Group", observed=True).agg(
         Товаров=("Total_qty", "count"),
         Доля_нулей=("Zero_share", "mean"),
         Средний_спрос=("Mean_qty", "mean"),
         Средний_CV=("CV", "mean"),
     )
+    result.index.name = "Группа спроса"
+    return result
 
 
 def plot_panel_distributions(train_df: pd.DataFrame, item_stats: pd.DataFrame) -> None:
@@ -258,7 +260,7 @@ def train_and_tune_deepar(
     val_origins: list[int],
     params: dict,
 ) -> tuple[object, int, pd.DataFrame, pd.DataFrame]:
-    """Выбор длины контекста по validation и обучение итоговой модели на train + validation."""
+    """Выбор длины контекста по проверочной выборке и обучение на обучающей и проверочной выборках."""
     train_dataset = build_gluonts_dataset(panel, train_end)
     results = []
     best_score = np.inf
@@ -273,7 +275,7 @@ def train_and_tune_deepar(
         )
         metrics = calculate_probabilistic_metrics(val_preds)
         score = np.mean([metrics["Pinball P10"], metrics["Pinball P50"], metrics["Pinball P90"]])
-        results.append({"Context length": context_length, "Mean Pinball": score})
+        results.append({"Длина контекста": context_length, "Средний Pinball Loss": score})
 
         if score < best_score:
             best_score = score
@@ -305,7 +307,7 @@ def calculate_probabilistic_metrics(pred_df: pd.DataFrame) -> dict:
         "Pinball P10": pinball_loss(y, p10, 0.1),
         "Pinball P50": pinball_loss(y, p50, 0.5),
         "Pinball P90": pinball_loss(y, p90, 0.9),
-        "Coverage P10-P90 (%)": np.mean((y >= p10) & (y <= p90)) * 100,
+        "Покрытие P10-P90 (%)": np.mean((y >= p10) & (y <= p90)) * 100,
         "Ширина P10-P90": np.mean(p90 - p10),
     }
 
@@ -314,7 +316,7 @@ def evaluate_models_by_group(preds_dict: dict, item_stats: pd.DataFrame) -> pd.D
     """Общая таблица метрик и сравнение по группам товаров."""
     rows = []
     for model_name, preds in preds_dict.items():
-        rows.append({"Группа": "All", "Модель": model_name, **calculate_probabilistic_metrics(preds)})
+        rows.append({"Группа": "Все товары", "Модель": model_name, **calculate_probabilistic_metrics(preds)})
         preds = preds.copy()
         preds["Group"] = preds["StockCode"].map(item_stats["Group"])
         for group in ("Regular", "Intermittent", "Sparse"):

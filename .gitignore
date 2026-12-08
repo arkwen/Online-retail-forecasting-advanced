@@ -8,3 +8,9 @@ wheels/
 
 # Virtual environments
 .venv
+
+# Notebook outputs and model checkpoints
+.ipynb_checkpoints/
+notebooks/checkpoints/
+notebooks/test_predictions.csv
+notebooks/lightning_logs/
