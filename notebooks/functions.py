@@ -305,8 +305,8 @@ def calculate_probabilistic_metrics(pred_df: pd.DataFrame) -> dict:
         "Pinball P10": pinball_loss(y, p10, 0.1),
         "Pinball P50": pinball_loss(y, p50, 0.5),
         "Pinball P90": pinball_loss(y, p90, 0.9),
-        "Coverage P10–P90 (%)": np.mean((y >= p10) & (y <= p90)) * 100,
-        "Ширина P10–P90": np.mean(p90 - p10),
+        "Coverage P10-P90 (%)": np.mean((y >= p10) & (y <= p90)) * 100,
+        "Ширина P10-P90": np.mean(p90 - p10),
     }
 
 
@@ -348,9 +348,9 @@ def plot_probabilistic_forecasts(
         ax.plot(history.index, history, color="gray", label="История")
         ax.plot(nn["date"], nn["y_true"], color="black", marker="o", label="Факт")
         ax.plot(nn["date"], nn["P50"], "--", color="steelblue", label="DeepAR P50")
-        ax.fill_between(nn["date"], nn["P10"], nn["P90"], color="steelblue", alpha=0.2, label="DeepAR P10–P90")
+        ax.fill_between(nn["date"], nn["P10"], nn["P90"], color="steelblue", alpha=0.2, label="DeepAR P10-P90")
         ax.plot(base["date"], base["P50"], ":", color="darkorange", label="Baseline P50")
-        ax.fill_between(base["date"], base["P10"], base["P90"], color="darkorange", alpha=0.15, label="Baseline P10–P90")
+        ax.fill_between(base["date"], base["P10"], base["P90"], color="darkorange", alpha=0.15, label="Baseline P10-P90")
         ax.axvline(origin_date, color="black", linestyle=":", alpha=0.5)
         ax.set_title(f"{group} | StockCode: {code}")
         ax.set_ylabel("Quantity")

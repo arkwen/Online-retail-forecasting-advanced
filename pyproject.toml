@@ -1,11 +1,8 @@
 [project]
 name = "online-retail-forecasting-advanced"
 version = "0.1.0"
-description = "Add your description here"
+description = "Probabilistic demand forecasting on the Online Retail dataset"
 readme = "README.md"
-authors = [
-    { name = "Ваше Имя", email = "ruslan.arkwen@gmail.com" }
-]
 requires-python = ">=3.12"
 dependencies = []
 
