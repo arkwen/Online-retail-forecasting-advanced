@@ -27,7 +27,7 @@ MODEL_CONFIG = {
     "num_batches_per_epoch": 30,
     "num_samples": 100,
     "trainer_kwargs": {
-        "max_epochs": 50,
+        "max_epochs": 20,
         "accelerator": "auto",
         "logger": False,
         "enable_progress_bar": False,
