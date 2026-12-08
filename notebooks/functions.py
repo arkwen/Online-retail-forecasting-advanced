@@ -86,12 +86,14 @@ def filter_and_group_items(
 
 def summarize_groups(item_stats: pd.DataFrame) -> pd.DataFrame:
     """Краткая сводка характеристик товаров по группам."""
-    return item_stats.groupby("Group", observed=True).agg(
+    result = item_stats.groupby("Group", observed=True).agg(
         Товаров=("Total_qty", "count"),
         Доля_нулей=("Zero_share", "mean"),
         Средний_спрос=("Mean_qty", "mean"),
         Средний_CV=("CV", "mean"),
     )
+    result.index.name = "Группа спроса"
+    return result
 
 
 def plot_panel_distributions(train_df: pd.DataFrame, item_stats: pd.DataFrame) -> None:
@@ -273,7 +275,7 @@ def train_and_tune_deepar(
         )
         metrics = calculate_probabilistic_metrics(val_preds)
         score = np.mean([metrics["Pinball P10"], metrics["Pinball P50"], metrics["Pinball P90"]])
-        results.append({"Context length": context_length, "Mean Pinball": score})
+        results.append({"Длина контекста": context_length, "Средний Pinball Loss": score})
 
         if score < best_score:
             best_score = score
@@ -305,7 +307,7 @@ def calculate_probabilistic_metrics(pred_df: pd.DataFrame) -> dict:
         "Pinball P10": pinball_loss(y, p10, 0.1),
         "Pinball P50": pinball_loss(y, p50, 0.5),
         "Pinball P90": pinball_loss(y, p90, 0.9),
-        "Coverage P10-P90 (%)": np.mean((y >= p10) & (y <= p90)) * 100,
+        "Покрытие P10-P90 (%)": np.mean((y >= p10) & (y <= p90)) * 100,
         "Ширина P10-P90": np.mean(p90 - p10),
     }
 
@@ -314,7 +316,7 @@ def evaluate_models_by_group(preds_dict: dict, item_stats: pd.DataFrame) -> pd.D
     """Общая таблица метрик и сравнение по группам товаров."""
     rows = []
     for model_name, preds in preds_dict.items():
-        rows.append({"Группа": "All", "Модель": model_name, **calculate_probabilistic_metrics(preds)})
+        rows.append({"Группа": "Все товары", "Модель": model_name, **calculate_probabilistic_metrics(preds)})
         preds = preds.copy()
         preds["Group"] = preds["StockCode"].map(item_stats["Group"])
         for group in ("Regular", "Intermittent", "Sparse"):
