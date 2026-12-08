@@ -11,6 +11,7 @@ MIN_NONZERO_DAYS = 15
 MIN_TOTAL_QUANTITY = 30
 
 RANDOM_SEED = 42
+DISTRIBUTION = "NegativeBinomial"
 
 MODEL_CONFIG = {
     "freq": "D",
